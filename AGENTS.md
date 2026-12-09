@@ -14,6 +14,7 @@ Three-package WordPress repo. PHP 8.1+, GPL v3.
 - Consult ARCH.md when working on new features or asking about structure.
 - Consult LOG.md before suggesting architectural changes.
 - Consult BRAND KIT.md for CSS styling, color schemes, and fonts.
+- Do not use CSS Grid layouts. Use Flexbox for structural alignment and columns. Verify that layouts shrink and wrap on mobile screens.
 - Do not rewrite working code without being asked.
 - Do not add comments unless asked.
 - When creating import-ready content, update `content/content-manifest.json` in the same change with all applicable stable metadata. Follow the existing schema and use portable slugs and filenames instead of WordPress-assigned IDs.

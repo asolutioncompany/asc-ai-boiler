@@ -45,6 +45,7 @@ if ( 'none' === $selected ) {
 
 ## HTML, CSS, and JavaScript
 
+- Do not use CSS Grid layouts. Use Flexbox for structural alignment and columns. Verify that layouts shrink and wrap on mobile screens.
 - No animations, transitions, drop shadows, or gradients unless explicitly specified
 - Do not introduce new fonts, colors, borders, or border-radius values unless explicitly specified — reuse project design tokens
 - Consistent vertical spacing between sections; adjust in media queries for smaller/larger viewports
