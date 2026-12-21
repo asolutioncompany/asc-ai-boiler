@@ -2,6 +2,11 @@
 
 Running log of architectural and design decisions. Newest entries at top.
 
+### Unreleased
+- **[asc-ai-example] Theme caching**: Use two HTML cache variants, light and dark, keyed by the shared `asc_cookie` cookie. Serve the default light variant when the cookie is missing or invalid. PHP and Nginx match the exact cookie name and value.
+- **[asc-ai-example] Theme preference**: Save the light theme on a fresh visit to avoid a visible theme switch. Preserve saved choices and migrate the legacy `asc-cookie` cookie. Use synchronous scripts to apply stored preferences. Configure the default theme and optional browser preference detection through two class constants in the document shell. Fall back to local storage when cookie writes fail and restore the cookie when available.
+- **[repo] Documentation**: Document the site-default and optional browser-preference policies, shared cache keys, cache warming, and first-visit behavior. Update the site-layer creation prompt, architecture guide, brand kit, README, Home FAQ, and privacy policy.
+
 ### Version 1.5.0
 - **[asc-ai-plugin] Import & Export Batching**: Batched media file processing and database writes into distinct AJAX phases during import and export. Processing media files in batches of 5 prevents PHP timeouts and memory limits caused by intensive image resizing and thumbnail generation.
 - **[repo] Release**: Updated the example plugin, sync plugin, and bare theme to 1.5.0.

@@ -22,7 +22,7 @@ This document defines the graphical styling, typography, and color schemes for t
 
 ## Color Scheme
 
-The site implements a dual-theme (light and dark) system using CSS custom properties. It follows the visitor's system preference until they choose a theme.
+The site implements a dual-theme (light and dark) system using CSS custom properties. It selects and saves light on a fresh visit. The saved preference controls the theme until the visitor changes it or the saved preference expires or is cleared. If cookies are blocked, the site uses local storage where available.
 
 ### Theme Colors
 

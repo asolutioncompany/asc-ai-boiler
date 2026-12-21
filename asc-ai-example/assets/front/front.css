@@ -93,34 +93,6 @@ body.example-site-dark {
 	color: var(--example-fg);
 }
 
-@media (prefers-color-scheme: dark) {
-	body.example-site-auto {
-		--example-bg: #080d15;
-		--example-surface: #0f1724;
-		--example-muted-bg: #172335;
-		--example-card-bg: #18263a;
-		--example-fg: #f0f6fc;
-		--example-muted: #889bb0;
-		--example-post-date: #889bb0;
-		--example-cyan: #22d3ee;
-		--example-green: #3fb950;
-		--example-purple: #bc8cff;
-		--example-accent: #f778ba;
-		--example-focus: #f0883e;
-		--example-brand-accent: #22d3ee;
-		--example-teal: #0891b2;
-		--example-button-bg: #0e7490;
-		--example-light-teal: #22d3ee;
-		--example-theme-toggle-bg: #172335;
-		--example-tag-bg: var(--example-surface);
-		--example-tag-border: var(--example-card-border);
-		--example-card-border: #36485a;
-		--example-interactive-border-color: #f8fbff;
-		background-color: var(--example-bg);
-		color: var(--example-fg);
-	}
-}
-
 
 /* Global Reset & Typography */
 * {
@@ -1903,20 +1875,6 @@ h4 {
 	color: #ffffff;
 }
 
-@media (prefers-color-scheme: dark) {
-	.example-site-auto .example-theme-toggle-btn--dark {
-		background-color: var(--example-button-bg);
-		color: #ffffff;
-	}
-}
-
-@media (prefers-color-scheme: light) {
-	.example-site-auto .example-theme-toggle-btn--light {
-		background-color: var(--example-button-bg);
-		color: #ffffff;
-	}
-}
-
 .example-theme-toggle-btn:hover,
 .example-theme-toggle-btn:focus-visible,
 .example-theme-toggle-btn:active {
@@ -2070,21 +2028,8 @@ h4 {
 	border-left-color: #000000;
 }
 
-@media (prefers-color-scheme: light) {
-	.example-site-auto .example-faq-item {
-		border-color: var(--example-tag-border);
-		border-left-color: #000000;
-	}
-}
-
 .example-site-dark .example-faq-item {
 	border-left-color: var(--example-card-border);
-}
-
-@media (prefers-color-scheme: dark) {
-	.example-site-auto .example-faq-item {
-		border-left-color: var(--example-card-border);
-	}
 }
 
 .example-faq-item[open] {

@@ -23,6 +23,9 @@ use ASC\AI_EXAMPLE\Front\SvgIcons;
  */
 final class ThemeShell {
 
+	public const DEFAULT_THEME = 'light';
+	public const DETECT_BROWSER_PREFERENCE = false;
+
 	public const FILTER_ENABLED = 'asc_ai_boiler_use_theme_shell';
 	public const FILTER_INCLUDE_REQUEST = 'asc_ai_boiler_theme_shell_include_request';
 	public const FILTER_HEADER = 'asc_ai_boiler_theme_shell_header_markup';
@@ -108,22 +111,123 @@ final class ThemeShell {
 		return 'example-main';
 	}
 
-	public static function render_document(): void {
-		$raw = (string) ( $_COOKIE['asc_cookie'] ?? $_COOKIE['asc-cookie'] ?? '' );
-		$color_scheme = 'light dark';
-		if ( 'asc-light' === $raw ) {
-			$color_scheme = 'light';
-		} elseif ( 'asc-dark' === $raw ) {
-			$color_scheme = 'dark';
+	public static function get_color_scheme(): string {
+		$cookie_header = $_SERVER['HTTP_COOKIE'] ?? '';
+		if ( preg_match( '/(?:^|;[[:space:]]*)asc_cookie=([^;]*)/', $cookie_header, $matches ) ) {
+			switch ( $matches[1] ) {
+				case 'asc-light':
+					return 'light';
+				case 'asc-dark':
+					return 'dark';
+			}
 		}
+		return self::DEFAULT_THEME;
+	}
+
+	public static function render_document(): void {
+		$color_scheme = self::get_color_scheme();
+		$default_theme = wp_json_encode( 'asc-' . self::DEFAULT_THEME );
+		$detect_browser_preference = wp_json_encode( self::DETECT_BROWSER_PREFERENCE );
 		?><!DOCTYPE html>
 <html <?php language_attributes(); ?> style="color-scheme: <?php echo $color_scheme; ?>">
 <head>
 <meta charset="<?php bloginfo( 'charset' ); ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script data-noptimize="1">
+(function () {
+	var defaultTheme = <?php echo $default_theme; ?>;
+	var detectBrowserPreference = <?php echo $detect_browser_preference; ?>;
+
+	function getCookie(name) {
+		try {
+			var match = document.cookie.match('(?:^|;\\s*)' + name + '=([^;]*)');
+			if (match) {
+				return match[1];
+			}
+		} catch (error) {
+			return null;
+		}
+		return null;
+	}
+
+	function getStoredTheme() {
+		try {
+			return window.localStorage.getItem('asc_cookie');
+		} catch (error) {
+			return null;
+		}
+	}
+
+	function isValidTheme(theme) {
+		return theme === 'asc-light' || theme === 'asc-dark';
+	}
+
+	function saveThemePreference(theme, refreshCookie) {
+		if (!isValidTheme(theme)) {
+			return;
+		}
+		if (refreshCookie || getCookie('asc_cookie') !== theme) {
+			try {
+				var expires = new Date();
+				expires.setFullYear(expires.getFullYear() + 1);
+				document.cookie = 'asc_cookie=' + theme + '; path=/; expires=' + expires.toUTCString() + '; SameSite=Lax';
+			} catch (error) {
+			}
+		}
+		var cookieSaved = getCookie('asc_cookie') === theme;
+		try {
+			if (cookieSaved) {
+				window.localStorage.removeItem('asc_cookie');
+			} else {
+				window.localStorage.setItem('asc_cookie', theme);
+			}
+		} catch (error) {
+		}
+		if (cookieSaved && getCookie('asc-cookie') !== null) {
+			try {
+				document.cookie = 'asc-cookie=; path=/; Max-Age=0; SameSite=Lax';
+			} catch (error) {
+			}
+		}
+	}
+
+	window.exampleSaveThemePreference = saveThemePreference;
+	var saved = getCookie('asc_cookie');
+	var theme = saved;
+	if (!isValidTheme(theme)) {
+		theme = getStoredTheme();
+	}
+	if (!isValidTheme(theme) && saved === null) {
+		theme = getCookie('asc-cookie');
+	}
+	if (!isValidTheme(theme)) {
+		theme = defaultTheme;
+		if (detectBrowserPreference && typeof window.matchMedia === 'function') {
+			if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+				theme = 'asc-dark';
+			} else if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+				theme = 'asc-light';
+			}
+		}
+	}
+	saveThemePreference(theme);
+	if (theme === 'asc-dark') {
+		document.documentElement.style.colorScheme = 'dark';
+	} else {
+		document.documentElement.style.colorScheme = 'light';
+	}
+})();
+</script>
 <?php wp_head(); ?>
 </head>
 <body <?php body_class(); ?>>
+<script data-noptimize="1">
+(function () {
+	var isLight = document.documentElement.style.colorScheme === 'light';
+	document.body.classList.toggle('example-site-light', isLight);
+	document.body.classList.toggle('example-site-dark', !isLight);
+})();
+</script>
 <?php wp_body_open(); ?>
 <?php self::render_body(); ?>
 <?php wp_footer(); ?>

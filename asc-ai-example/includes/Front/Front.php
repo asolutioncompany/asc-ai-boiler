@@ -117,20 +117,13 @@ class Front {
 	}
 
 	/**
-	 * Add the automatic or chosen theme class to the body class list.
+	 * Add the chosen or default theme class to the body class list.
 	 *
 	 * @param string[] $classes Existing body classes from WordPress.
 	 * @return string[]
 	 */
 	public function filter_body_class( array $classes ): array {
-		$raw = (string) ( $_COOKIE['asc_cookie'] ?? $_COOKIE['asc-cookie'] ?? '' );
-		$theme_class = 'example-site-auto';
-		if ( 'asc-light' === $raw ) {
-			$theme_class = 'example-site-light';
-		} elseif ( 'asc-dark' === $raw ) {
-			$theme_class = 'example-site-dark';
-		}
-		$classes[] = $theme_class;
+		$classes[] = 'example-site-' . ThemeShell::get_color_scheme();
 		return $classes;
 	}
 
