@@ -531,7 +531,9 @@ final class ContentImporter {
 					$messages[] = sprintf( __( 'Failed to set %s as the static front page.', \ASC_AI_PLUGIN_DOMAIN ), $relative_path );
 					return false;
 				}
-				$messages[] = sprintf( __( 'Set %1$s as the static front page (ID %2$d).', \ASC_AI_PLUGIN_DOMAIN ), $relative_path, $post_id );
+				if ( $page_setting_changed ) {
+					$messages[] = sprintf( __( 'Set %1$s as the static front page (ID %2$d).', \ASC_AI_PLUGIN_DOMAIN ), $relative_path, $post_id );
+				}
 			} elseif ( (int) get_option( 'wp_page_for_privacy_policy' ) !== $post_id ) {
 				update_option( 'wp_page_for_privacy_policy', $post_id );
 				$page_setting_changed = true;

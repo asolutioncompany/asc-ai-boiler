@@ -199,7 +199,12 @@ final class SeoSync {
 
 		$slug = sanitize_title( (string) $manifest_entry['primary_category'] );
 		$value = '';
-		if ( '' !== $slug ) {
+		if ( '' === $slug ) {
+			$current_term_id = (int) self::get_value( $post_id, $field );
+			if ( $current_term_id <= 0 ) {
+				return false;
+			}
+		} else {
 			$term = get_term_by( 'slug', $slug, 'category' );
 			if ( ! $term instanceof \WP_Term || ! has_term( (int) $term->term_id, 'category', $post_id ) ) {
 				$messages[] = sprintf(

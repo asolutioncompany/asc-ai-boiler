@@ -3,6 +3,7 @@
 Running log of architectural and design decisions. Newest entries at top.
 
 ### Unreleased
+- **[asc-ai-plugin] Import**: Skip primary category updates when the manifest value is empty and WordPress already has no primary category set (handling Yoast SEO's `-1` default). Only log the static front page message when the front page or reading setting actually changes.
 - **[asc-ai-example] Theme caching**: Use two HTML cache variants, light and dark, keyed by the shared `asc_cookie` cookie. Serve the default light variant when the cookie is missing or invalid. PHP and Nginx match the exact cookie name and value.
 - **[asc-ai-example] Theme preference**: Save the light theme on a fresh visit to avoid a visible theme switch. Preserve saved choices and migrate the legacy `asc-cookie` cookie. Use synchronous scripts to apply stored preferences. Configure the default theme and optional browser preference detection through two class constants in the document shell. Fall back to local storage when cookie writes fail and restore the cookie when available.
 - **[repo] Documentation**: Document the site-default and optional browser-preference policies, shared cache keys, cache warming, and first-visit behavior. Update the site-layer creation prompt, architecture guide, brand kit, README, Home FAQ, and privacy policy.
