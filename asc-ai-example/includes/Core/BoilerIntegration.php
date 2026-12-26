@@ -29,6 +29,9 @@ final class BoilerIntegration {
 		MediaBindings::register();
 		add_filter( 'asc_ai_boiler_sync_content_type_keys', array( self::class, 'append_sync_content_type_keys' ), 10, 1 );
 		add_filter( 'asc_ai_boiler_post_meta_sync_keys', array( self::class, 'register_post_meta_sync_keys' ), 10, 1 );
+		add_filter( 'asc_ai_boiler_organization_import', array( OrganizationSettings::class, 'import_from_manifest' ), 10, 2 );
+		add_filter( 'asc_ai_boiler_organization_export', array( OrganizationSettings::class, 'export_to_manifest' ), 10, 0 );
+		add_filter( 'asc_ai_boiler_organization_differences', array( OrganizationSettings::class, 'detect_manifest_differences' ), 10, 2 );
 		add_filter( 'asc_ai_boiler_content_dir', array( self::class, 'filter_content_dir' ) );
 		add_filter( 'asc_ai_boiler_content_url', array( self::class, 'filter_content_url' ) );
 		add_filter( 'asc_ai_boiler_media_dir', array( self::class, 'filter_media_dir' ) );

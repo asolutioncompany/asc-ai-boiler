@@ -15,6 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use ASC\AI_EXAMPLE\Core\Media;
+use ASC\AI_EXAMPLE\Core\OrganizationSettings;
 use ASC\AI_EXAMPLE\Core\PartialCatalog;
 use ASC\AI_EXAMPLE\Core\PartialStore;
 
@@ -180,5 +181,208 @@ class SiteFront {
 			sanitize_key( (string) $attributes['name'] ),
 			sanitize_html_class( (string) $attributes['class'] )
 		);
+	}
+
+	/**
+	 * Render a named organization or contact field at runtime.
+	 *
+	 * IMPORTANT: Output plain text by default with no wrapper tags, links, or CSS classes.
+	 * Callers embed these shortcodes directly inside existing HTML markup, attributes
+	 * (such as tel: and mailto: href values), and site-specific styling. Only emit
+	 * <a>, <ul>, or <span> wrappers when link="true", label, or class is explicitly passed.
+	 * Returns empty output for missing values so empty items stay hidden.
+	 *
+	 * @param array<string, mixed>|string $attributes Shortcode attributes.
+	 *
+	 * @return string
+	 */
+	public function render_org_shortcode( array|string $attributes ): string {
+		if ( ! is_array( $attributes ) ) {
+			$attributes = array();
+		}
+
+		$atts = shortcode_atts(
+			array(
+				'field' => '',
+				'link' => 'false',
+				'label' => '',
+				'class' => '',
+			),
+			$attributes,
+			'example_org'
+		);
+
+		$field = sanitize_key( (string) $atts['field'] );
+		if ( '' === $field ) {
+			return '';
+		}
+
+		$value = OrganizationSettings::get_field_value( $field );
+		// Keep plain-text output by default; only wrap in links when link="true" is explicit.
+		$is_link = false;
+		if ( in_array( strtolower( trim( (string) $atts['link'] ) ), array( '1', 'true', 'yes' ), true ) ) {
+			$is_link = true;
+		}
+		$label = (string) $atts['label'];
+		$extra_class = sanitize_html_class( (string) $atts['class'] );
+
+		if ( 'social_urls' === $field || 'social' === $field ) {
+			if ( ! is_array( $value ) || array() === $value ) {
+				return '';
+			}
+			$prefix = '';
+			if ( '' !== $label ) {
+				$prefix = '<span class="example-org-label">' . esc_html( $label ) . '</span>';
+			}
+			if ( ! $is_link ) {
+				$plain_urls = array();
+				foreach ( $value as $url ) {
+					$safe_url = esc_url( $url, array( 'http', 'https' ) );
+					if ( '' !== $safe_url ) {
+						$plain_urls[] = $safe_url;
+					}
+				}
+				if ( array() === $plain_urls ) {
+					return '';
+				}
+				$joined = esc_html( implode( ', ', $plain_urls ) );
+				if ( '' !== $extra_class ) {
+					return $prefix . '<span class="' . esc_attr( $extra_class ) . '">' . $joined . '</span>';
+				}
+				return $prefix . $joined;
+			}
+			$list_class = 'example-org-social-links';
+			if ( '' !== $extra_class ) {
+				$list_class .= ' ' . $extra_class;
+			}
+			$items = array();
+			foreach ( $value as $url ) {
+				$safe_url = esc_url( $url, array( 'http', 'https' ) );
+				if ( '' === $safe_url ) {
+					continue;
+				}
+				$host = wp_parse_url( $url, PHP_URL_HOST );
+				$link_text = $url;
+				if ( is_string( $host ) && '' !== $host ) {
+					$stripped = preg_replace( '/^www\./i', '', $host );
+					if ( is_string( $stripped ) && '' !== $stripped ) {
+						$link_text = $stripped;
+					}
+				}
+				$items[] = '<li><a href="' . $safe_url . '" target="_blank" rel="noopener noreferrer">' . esc_html( (string) $link_text ) . '</a></li>';
+			}
+			if ( array() === $items ) {
+				return '';
+			}
+			return $prefix . '<ul class="' . esc_attr( $list_class ) . '">' . implode( '', $items ) . '</ul>';
+		}
+
+		if ( 'area_served' === $field || 'specialties' === $field ) {
+			if ( ! is_array( $value ) || array() === $value ) {
+				return '';
+			}
+			$prefix = '';
+			if ( '' !== $label ) {
+				$prefix = '<span class="example-org-label">' . esc_html( $label ) . '</span>';
+			}
+			$joined = esc_html( implode( ', ', $value ) );
+			if ( '' !== $extra_class ) {
+				return $prefix . '<span class="' . esc_attr( $extra_class ) . '">' . $joined . '</span>';
+			}
+			return $prefix . $joined;
+		}
+
+		if ( 'logo' === $field ) {
+			$logo_file = '';
+			if ( is_string( $value ) ) {
+				$logo_file = trim( $value );
+			}
+			if ( '' === $logo_file ) {
+				return '';
+			}
+			$attachment_id = Media::find_attachment_id_by_media_path( $logo_file );
+			$img_class = 'example-org-logo';
+			if ( '' !== $extra_class ) {
+				$img_class .= ' ' . $extra_class;
+			}
+			if ( $attachment_id > 0 ) {
+				return (string) wp_get_attachment_image(
+					$attachment_id,
+					'full',
+					false,
+					array(
+						'class' => $img_class,
+						'alt' => OrganizationSettings::get_effective_name(),
+						'loading' => 'lazy',
+						'decoding' => 'async',
+					)
+				);
+			}
+			$logo_url = Media::get_attachment_url_for_path( $logo_file );
+			if ( '' === $logo_url ) {
+				return '';
+			}
+			return '<img class="' . esc_attr( $img_class ) . '" src="' . esc_url( $logo_url ) . '" alt="' . esc_attr( OrganizationSettings::get_effective_name() ) . '" loading="lazy" decoding="async">';
+		}
+
+		$text = '';
+		if ( is_string( $value ) ) {
+			$text = trim( $value );
+		}
+		if ( '' === $text ) {
+			return '';
+		}
+
+		$link_class = 'example-org-link';
+		if ( '' !== $extra_class ) {
+			$link_class .= ' ' . $extra_class;
+		}
+
+		if ( 'map_url' === $field && $is_link ) {
+			$safe_map_url = esc_url( $text, array( 'http', 'https' ) );
+			if ( '' === $safe_map_url ) {
+				return '';
+			}
+			$prefix = '';
+			if ( '' !== $label ) {
+				$prefix = '<span class="example-org-label">' . esc_html( $label ) . '</span>';
+			}
+			return $prefix . '<a class="' . esc_attr( $link_class ) . '" href="' . $safe_map_url . '" target="_blank" rel="noopener noreferrer">' . esc_html( $text ) . '</a>';
+		}
+
+		$prefix = '';
+		if ( '' !== $label ) {
+			$prefix = '<span class="example-org-label">' . esc_html( $label ) . '</span>';
+		}
+
+		if ( ( 'phone' === $field || 'phone_24h' === $field ) && $is_link ) {
+			$tel = preg_replace( '/[^0-9+]/', '', $text );
+			if ( is_string( $tel ) && '' !== $tel ) {
+				return $prefix . '<a class="' . esc_attr( $link_class ) . '" href="' . esc_attr( 'tel:' . $tel ) . '">' . esc_html( $text ) . '</a>';
+			}
+		}
+
+		if ( 'email' === $field ) {
+			$clean_email = sanitize_email( $text );
+			if ( '' === $clean_email ) {
+				return '';
+			}
+			if ( $is_link ) {
+				return $prefix . '<a class="' . esc_attr( $link_class ) . '" href="' . esc_attr( 'mailto:' . $clean_email ) . '">' . esc_html( $clean_email ) . '</a>';
+			}
+			$text = $clean_email;
+		}
+
+		if ( 'address' === $field || 'hours' === $field ) {
+			$html = nl2br( esc_html( $text ), false );
+		} else {
+			$html = esc_html( $text );
+		}
+
+		if ( '' !== $extra_class ) {
+			return $prefix . '<span class="' . esc_attr( $extra_class ) . '">' . $html . '</span>';
+		}
+
+		return $prefix . $html;
 	}
 }

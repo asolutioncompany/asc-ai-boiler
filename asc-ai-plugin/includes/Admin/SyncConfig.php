@@ -15,6 +15,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use ASC\AI_BOILER\Core\Core;
+
 /**
  * @since 1.0
  * Sync configuration for {@see ContentSync} and the Import / Export admin UI.
@@ -431,6 +433,39 @@ final class SyncConfig {
 		set_transient( self::TRANSIENT_COMPANION_PATHS, $paths, DAY_IN_SECONDS );
 
 		return $paths;
+	}
+
+	/**
+	 * Resolve the active site layer plugin root directory and slug.
+	 *
+	 * @return array{slug:string, dir:string}|null
+	 */
+	public static function get_companion_plugin_directory(): ?array {
+		$slug = self::get_companion_slug();
+		if ( '' === $slug || 'asc-ai-plugin' === $slug || 1 !== preg_match( '/^[a-z0-9\-]+$/', $slug ) ) {
+			return null;
+		}
+
+		$plugin_dir = wp_normalize_path( trailingslashit( WP_PLUGIN_DIR ) . $slug );
+		$boiler_dir = wp_normalize_path( untrailingslashit( Core::get_instance()->get_plugin_path() ) );
+		if ( $plugin_dir === $boiler_dir ) {
+			return null;
+		}
+
+		if ( ! is_dir( $plugin_dir ) || ! is_readable( $plugin_dir ) ) {
+			return null;
+		}
+
+		$real_plugin_dir = realpath( $plugin_dir );
+		$real_boiler_dir = realpath( $boiler_dir );
+		if ( false === $real_plugin_dir || ( false !== $real_boiler_dir && $real_plugin_dir === $real_boiler_dir ) ) {
+			return null;
+		}
+
+		return array(
+			'slug' => $slug,
+			'dir' => trailingslashit( $plugin_dir ),
+		);
 	}
 
 	/**

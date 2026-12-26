@@ -50,6 +50,9 @@ Namespaces:
 `Admin\PostMetaSync`         syncs custom post meta between WordPress and content-manifest.json
 `Admin\SeoSync`              maps provider-neutral SEO manifest fields to provider metadata and companion files
 `Admin\TaxonomySync`         syncs category and tag names and descriptions from the top-level manifest taxonomy contract
+`Admin\OrganizationSync`     syncs the top-level `organization` manifest object with the active site layer via filter hooks
+
+The example stores organization fields in the `example_organization_settings` option. Schema and shortcodes read these fields through `Core\OrganizationSettings`. `Front\SocialIcons` matches profile hosts against the registry exposed by `example_social_networks`. The individual shortcode selects the first match. The list shortcode follows profile order.
 `Admin\SyncConfig`           sync configuration data
 
 ### SEO manifest contract
@@ -104,6 +107,9 @@ The WordPress integration test configuration lives at the repository root. Plugi
 - `'asc_ai_boiler_manifest_taxonomies'` — taxonomy slugs supported by the top-level taxonomy manifest contract
 - `'asc_ai_boiler_seo_provider'` — active SEO provider identifier (`yoast` by default)
 - `'asc_ai_boiler_seo_field_map'` — logical SEO field definitions for the active provider
+- `'asc_ai_boiler_organization_import'` — imports the top-level `organization` manifest object into the site layer
+- `'asc_ai_boiler_organization_export'` — exports site layer organization settings to `content-manifest.json`
+- `'asc_ai_boiler_organization_differences'` — compares manifest `organization` data with stored site layer settings
 
 ## asc-ai-example (aS.c AI Boiler Example — Standalone Example Site Layer)
 
@@ -126,6 +132,7 @@ Namespaces:
 `Core\PostMeta`           defines featured flag `_example_featured`, portfolio gallery meta key `_example_portfolio_gallery`, and parsing helpers
 `Core\ThemeShell`         front-end ThemeShell bypass, document rendering with cookie-aware `<html>` `color-scheme` inline styling, and layout filter hooks
 `Core\Media`              site media path and URL resolution
+`Core\OrganizationSettings` stores public organization and contact settings, Yoast/WordPress fallbacks, and manifest sync
 `Core\BoilerIntegration`  registers sync profile, custom post meta keys, and content path filter callbacks for the sync tool
 
 ### Key Front Classes
@@ -136,6 +143,7 @@ Namespaces:
 `Front\BlogFront`           blog archive grid and single post rendering
 `Front\PortfolioFront`      portfolio archive grid, single project layout, and photo mosaic gallery rendering
 `Front\SearchFront`         search results, combined post/Portfolio category archives, two-column category headers, taxonomy description shortcode output, and legacy Blog/Portfolio tag redirects
+`Front\OrganizationSchema`  extends Yoast Organization schema or outputs standalone JSON-LD when Yoast is inactive
 
 ### Theme System & Theme Toggle Architecture
 

@@ -49,3 +49,276 @@
 	font-size: 14px;
 	font-weight: 600;
 }
+
+/* Settings Page Layout (aligned with asc-ai-plugin admin design) */
+.example-settings-page {
+	max-width: 1440px;
+}
+
+.example-admin-header {
+	margin-bottom: 28px;
+}
+
+.example-admin-header h1 {
+	font-size: 28px;
+	font-weight: 700;
+	color: #1e293b;
+	margin: 0 0 6px 0;
+	padding: 0;
+}
+
+.example-admin-header .description {
+	font-size: 15px;
+	color: #64748b;
+	margin: 0;
+}
+
+.example-admin-card-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: stretch;
+	gap: 28px;
+	margin-bottom: 28px;
+}
+
+.example-admin-card-col {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 28px;
+	flex: 0 0 calc((100% - 56px) / 3);
+	max-width: calc((100% - 56px) / 3);
+	width: calc((100% - 56px) / 3);
+	min-width: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+.example-admin-card {
+	background: #ffffff;
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+	padding: 28px;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	width: 100%;
+	min-width: 0;
+	box-sizing: border-box;
+}
+
+.example-admin-card-row > .example-admin-card {
+	flex: 0 0 calc((100% - 56px) / 3);
+	max-width: calc((100% - 56px) / 3);
+	width: calc((100% - 56px) / 3);
+}
+
+.example-admin-card-col > .example-admin-card {
+	flex: 0 0 auto;
+	width: 100%;
+	max-width: 100%;
+}
+
+.example-admin-card-col > .example-admin-card--grow {
+	flex: 1 1 auto;
+}
+
+.example-admin-card--full {
+	flex: 1 1 100%;
+}
+
+.example-admin-card h2 {
+	font-size: 18px;
+	font-weight: 600;
+	color: #0f172a;
+	margin: 0;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding-bottom: 12px;
+	border-bottom: 1px solid #f1f5f9;
+}
+
+.example-admin-card h2 .dashicons {
+	color: #3b82f6;
+	font-size: 20px;
+	width: 20px;
+	height: 20px;
+}
+
+.example-admin-card .card-intro {
+	font-size: 14px;
+	color: #64748b;
+	margin: 0;
+	line-height: 1.5;
+}
+
+.example-admin-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin: 4px 0 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.example-admin-links li {
+	margin: 0;
+}
+
+.example-admin-links a {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 8px 14px;
+	background: #f8fafc;
+	border: 1px solid #cbd5e1;
+	border-radius: 8px;
+	font-size: 13px;
+	font-weight: 600;
+	color: #1e293b;
+	text-decoration: none;
+}
+
+.example-admin-links a:hover,
+.example-admin-links a:focus {
+	background: #f1f5f9;
+	border-color: #94a3b8;
+	color: #0f172a;
+}
+
+.example-admin-links a .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+	color: #3b82f6;
+}
+
+.example-admin-field-list {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	margin-top: 4px;
+}
+
+.example-admin-field {
+	padding: 14px 16px;
+	background: #f8fafc;
+	border: 1px solid #f1f5f9;
+	border-radius: 8px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+
+.example-admin-field label,
+.example-admin-field-title {
+	font-size: 14px;
+	font-weight: 600;
+	color: #1e293b;
+	margin: 0;
+}
+
+.example-admin-field input[type="text"],
+.example-admin-field input[type="url"],
+.example-admin-field input[type="email"],
+.example-admin-field select,
+.example-admin-field textarea {
+	width: 100%;
+	max-width: 100%;
+	margin: 0;
+	box-sizing: border-box;
+}
+
+.example-admin-field .description {
+	margin: 0;
+	font-size: 13px;
+	color: #64748b;
+	line-height: 1.4;
+}
+
+.example-admin-geo-inputs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.example-admin-geo-inputs input[type="text"] {
+	flex: 1 1 160px;
+}
+
+.example-admin-media-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.example-settings-media-preview-wrap {
+	margin: 0;
+}
+
+.example-settings-media-preview {
+	display: block;
+	max-width: 200px;
+	width: 100%;
+	height: auto;
+	border-radius: 6px;
+	border: 1px solid #e2e8f0;
+	background: #ffffff;
+	padding: 4px;
+	box-sizing: border-box;
+}
+
+.example-admin-submit-wrap {
+	margin-top: 8px;
+}
+
+.example-admin-submit-wrap .button-primary.large,
+.example-settings-page .button-large {
+	padding: 8px 24px;
+	font-size: 14px;
+	line-height: 2;
+	height: auto;
+	border-radius: 6px;
+	font-weight: 500;
+}
+
+@media (max-width: 1320px) {
+	.example-admin-card-col,
+	.example-admin-card-row > .example-admin-card {
+		flex: 0 0 calc((100% - 28px) / 2);
+		max-width: calc((100% - 28px) / 2);
+		width: calc((100% - 28px) / 2);
+	}
+}
+
+@media (max-width: 960px) {
+	.example-admin-card-row,
+	.example-admin-card-col {
+		gap: 20px;
+	}
+
+	.example-admin-card-col,
+	.example-admin-card-row > .example-admin-card {
+		flex: 0 0 100%;
+		max-width: 100%;
+		width: 100%;
+	}
+
+	.example-admin-card-col {
+		padding: 0;
+	}
+
+	.example-admin-card-col > .example-admin-card {
+		width: 100%;
+		max-width: 100%;
+	}
+}
+
+@media (max-width: 782px) {
+	.example-admin-card {
+		padding: 20px;
+	}
+}

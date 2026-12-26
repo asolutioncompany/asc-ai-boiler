@@ -1654,6 +1654,142 @@ final class ContentMediaSync {
 	}
 
 	/**
+	 * Delete WordPress media attachments managed by the boiler whose file is missing from content/media/.
+	 *
+	 * @param list<string> $messages Messages accumulator.
+	 *
+	 * @return int Number of attachments deleted.
+	 */
+	public static function delete_orphan_wordpress_media_for_import( array &$messages ): int {
+		$query = new \WP_Query(
+			array(
+				'post_type' => 'attachment',
+				'post_status' => 'inherit',
+				'posts_per_page' => -1,
+				'fields' => 'ids',
+				'meta_key' => self::META_MEDIA_PATH,
+				'no_found_rows' => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+			)
+		);
+
+		$attachment_ids = $query->posts;
+		wp_reset_postdata();
+
+		if ( empty( $attachment_ids ) ) {
+			return 0;
+		}
+
+		$disk_files = array_flip( self::list_media_files() );
+		$removed = 0;
+
+		foreach ( $attachment_ids as $id ) {
+			$attachment_id = (int) $id;
+			if ( $attachment_id <= 0 ) {
+				continue;
+			}
+
+			$relative_path = self::normalize_relative_path(
+				(string) get_post_meta( $attachment_id, self::META_MEDIA_PATH, true )
+			);
+			if ( '' === $relative_path ) {
+				continue;
+			}
+
+			if ( isset( $disk_files[ $relative_path ] ) ) {
+				continue;
+			}
+
+			if ( ! current_user_can( 'delete_post', $attachment_id ) ) {
+				$messages[] = sprintf(
+					/* translators: 1: media path, 2: attachment ID */
+					__( 'Skipped removing media "%1$s" (ID %2$d): insufficient permission.', \ASC_AI_PLUGIN_DOMAIN ),
+					$relative_path,
+					$attachment_id
+				);
+				continue;
+			}
+
+			$deleted = wp_delete_attachment( $attachment_id, true );
+			if ( false !== $deleted && null !== $deleted ) {
+				++$removed;
+				if ( is_array( self::$media_path_cache ) ) {
+					unset( self::$media_path_cache[ $relative_path ] );
+				}
+				$messages[] = sprintf(
+					/* translators: 1: media path, 2: attachment ID */
+					__( 'Removed orphan WordPress media "%1$s" (missing file, ID %2$d).', \ASC_AI_PLUGIN_DOMAIN ),
+					$relative_path,
+					$attachment_id
+				);
+			} else {
+				$messages[] = sprintf(
+					/* translators: 1: media path, 2: attachment ID */
+					__( 'Could not remove orphan WordPress media "%1$s" (ID %2$d).', \ASC_AI_PLUGIN_DOMAIN ),
+					$relative_path,
+					$attachment_id
+				);
+			}
+		}
+
+		return $removed;
+	}
+
+	/**
+	 * Delete files in content/media/ on disk that have no matching WordPress attachment.
+	 *
+	 * @param list<string> $messages Messages accumulator.
+	 *
+	 * @return int Number of files deleted.
+	 */
+	public static function delete_orphan_disk_media_for_export( array &$messages ): int {
+		$disk_files = self::list_media_files();
+		if ( array() === $disk_files ) {
+			return 0;
+		}
+
+		$exported_paths = array();
+		foreach ( self::collect_attachment_ids_for_export() as $attachment_id ) {
+			$relative_path = self::normalize_relative_path(
+				(string) get_post_meta( $attachment_id, self::META_MEDIA_PATH, true )
+			);
+			if ( '' !== $relative_path ) {
+				$exported_paths[ $relative_path ] = true;
+			}
+		}
+
+		$deleted = 0;
+		foreach ( $disk_files as $relative_path ) {
+			if ( isset( $exported_paths[ $relative_path ] ) ) {
+				continue;
+			}
+
+			$absolute = self::resolve_media_file_path( $relative_path );
+			if ( '' === $absolute || ! file_exists( $absolute ) || ! is_file( $absolute ) ) {
+				continue;
+			}
+
+			if ( unlink( $absolute ) ) {
+				++$deleted;
+				$messages[] = sprintf(
+					/* translators: %s: relative media path */
+					__( 'Deleted orphan media file content/media/%s.', \ASC_AI_PLUGIN_DOMAIN ),
+					$relative_path
+				);
+			} else {
+				$messages[] = sprintf(
+					/* translators: %s: relative media path */
+					__( 'Could not delete orphan media file content/media/%s.', \ASC_AI_PLUGIN_DOMAIN ),
+					$relative_path
+				);
+			}
+		}
+
+		return $deleted;
+	}
+
+	/**
 	 * @param string $relative_path Path under content/media/.
 	 *
 	 * @return string

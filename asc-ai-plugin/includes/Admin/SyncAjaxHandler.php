@@ -36,21 +36,21 @@ final class SyncAjaxHandler {
 	 * @return void
 	 */
 	public static function handle_ajax_detect_differences(): void {
+		if ( ! is_admin() || ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error(
+				array(
+					'message' => __( 'You do not have permission to detect differences.', \ASC_AI_PLUGIN_DOMAIN ),
+				),
+				403
+			);
+		}
+
 		check_ajax_referer( self::nonce_action() );
 
 		if ( ! SyncConfig::is_sync_page_enabled() ) {
 			wp_send_json_error(
 				array(
 					'message' => __( 'Import/Export is disabled in settings.', \ASC_AI_PLUGIN_DOMAIN ),
-				),
-				403
-			);
-		}
-
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error(
-				array(
-					'message' => __( 'You do not have permission to detect differences.', \ASC_AI_PLUGIN_DOMAIN ),
 				),
 				403
 			);
@@ -66,21 +66,21 @@ final class SyncAjaxHandler {
 	 * @return void
 	 */
 	public static function handle_ajax_import_batch(): void {
+		if ( ! is_admin() || ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error(
+				array(
+					'message' => __( 'You do not have permission to run import.', \ASC_AI_PLUGIN_DOMAIN ),
+				),
+				403
+			);
+		}
+
 		check_ajax_referer( self::nonce_action() );
 
 		if ( ! SyncConfig::is_sync_page_enabled() ) {
 			wp_send_json_error(
 				array(
 					'message' => __( 'Import/Export is disabled in settings.', \ASC_AI_PLUGIN_DOMAIN ),
-				),
-				403
-			);
-		}
-
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error(
-				array(
-					'message' => __( 'You do not have permission to run import.', \ASC_AI_PLUGIN_DOMAIN ),
 				),
 				403
 			);
@@ -115,21 +115,21 @@ final class SyncAjaxHandler {
 	 * @return void
 	 */
 	public static function handle_ajax_export_batch(): void {
+		if ( ! is_admin() || ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error(
+				array(
+					'message' => __( 'You do not have permission to run export.', \ASC_AI_PLUGIN_DOMAIN ),
+				),
+				403
+			);
+		}
+
 		check_ajax_referer( self::nonce_action() );
 
 		if ( ! SyncConfig::is_sync_page_enabled() ) {
 			wp_send_json_error(
 				array(
 					'message' => __( 'Import/Export is disabled in settings.', \ASC_AI_PLUGIN_DOMAIN ),
-				),
-				403
-			);
-		}
-
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error(
-				array(
-					'message' => __( 'You do not have permission to run export.', \ASC_AI_PLUGIN_DOMAIN ),
 				),
 				403
 			);

@@ -634,5 +634,28 @@
             "meta_key": "_example_portfolio_gallery",
             "meta_value": "gallery-pool-service-1.png,gallery-pool-service-2.png"
         }
-    ]
+    ],
+    "organization": {
+        "name": "aSolution.company",
+        "business_type": "Organization",
+        "url": "https://asolution.company/",
+        "logo": "",
+        "phone": "",
+        "phone_24h": "",
+        "fax": "",
+        "email": "",
+        "address": "",
+        "hours": "",
+        "area_served": [],
+        "price_range": "",
+        "map_url": "",
+        "latitude": "",
+        "longitude": "",
+        "specialties": [
+            "WordPress"
+        ],
+        "social_urls": [
+            "https://github.com/asolutioncompany/asc-ai-boiler/"
+        ]
+    }
 }

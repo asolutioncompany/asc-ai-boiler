@@ -71,6 +71,7 @@ class Front {
 
 		$search_front = new SearchFront();
 		new RegisterShortcodes( $site_front, $call_to_action, $blog_front, $portfolio_front, $search_front );
+		new OrganizationSchema();
 	}
 
 	/**

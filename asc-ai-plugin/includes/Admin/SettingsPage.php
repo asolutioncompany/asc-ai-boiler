@@ -55,6 +55,20 @@ class SettingsPage {
 	public const SAVE_FORM_ACTION = 'asc_ai_boiler_save_settings';
 
 	/**
+	 * Admin-post action for downloading the active site layer plugin archive.
+	 *
+	 * @var string
+	 */
+	public const DOWNLOAD_PLUGIN_ACTION = 'asc_ai_boiler_download_site_plugin';
+
+	/**
+	 * Nonce action for downloading the active site layer plugin archive.
+	 *
+	 * @var string
+	 */
+	private const DOWNLOAD_PLUGIN_NONCE = 'asc_ai_boiler_download_site_plugin_nonce';
+
+	/**
 	 * Nonce action for saving settings.
 	 *
 	 * @var string
@@ -80,6 +94,7 @@ class SettingsPage {
 	public function __construct() {
 		add_action( 'admin_menu', array( $this, 'register_menu' ), 10 );
 		add_action( 'admin_post_' . self::SAVE_FORM_ACTION, array( $this, 'handle_save_sync_settings' ) );
+		add_action( 'admin_post_' . self::DOWNLOAD_PLUGIN_ACTION, array( $this, 'handle_download_site_plugin' ) );
 
 		if ( SyncConfig::is_sync_page_enabled() ) {
 			add_action( 'wp_ajax_' . SyncAjaxHandler::AJAX_ACTION_IMPORT_BATCH, array( SyncAjaxHandler::class, 'handle_ajax_import_batch' ) );
@@ -177,8 +192,12 @@ class SettingsPage {
 	 * @return void
 	 */
 	public function handle_save_sync_settings(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You do not have permission to update settings.', \ASC_AI_PLUGIN_DOMAIN ) );
+		if ( ! is_admin() || ! current_user_can( 'manage_options' ) ) {
+			wp_die(
+				esc_html__( 'You do not have permission to update settings.', \ASC_AI_PLUGIN_DOMAIN ),
+				'',
+				array( 'response' => 403 )
+			);
 		}
 
 		check_admin_referer( self::SAVE_SETTINGS_NONCE );
@@ -211,6 +230,142 @@ class SettingsPage {
 			admin_url( 'admin.php' )
 		);
 		wp_safe_redirect( $redirect_url );
+		exit;
+	}
+
+	/**
+	 * Stream the active site layer plugin directory as a zip archive.
+	 *
+	 * @return void
+	 */
+	public function handle_download_site_plugin(): void {
+		if ( ! is_admin() || ! current_user_can( 'manage_options' ) || ! SyncConfig::is_sync_page_enabled() ) {
+			wp_die(
+				esc_html__( 'You do not have permission to download the site layer plugin.', \ASC_AI_PLUGIN_DOMAIN ),
+				'',
+				array( 'response' => 403 )
+			);
+		}
+
+		check_admin_referer( self::DOWNLOAD_PLUGIN_NONCE );
+
+		if ( ! class_exists( 'ZipArchive' ) ) {
+			wp_die(
+				esc_html__( 'The PHP ZipArchive extension is required to download the site layer plugin.', \ASC_AI_PLUGIN_DOMAIN ),
+				'',
+				array( 'response' => 500 )
+			);
+		}
+
+		$companion = SyncConfig::get_companion_plugin_directory();
+		if ( null === $companion ) {
+			wp_die(
+				esc_html__( 'No valid companion site layer plugin directory was found.', \ASC_AI_PLUGIN_DOMAIN ),
+				'',
+				array( 'response' => 404 )
+			);
+		}
+
+		$slug = $companion['slug'];
+		$root_dir = wp_normalize_path( $companion['dir'] );
+		$tmp_file = wp_tempnam( $slug . '.zip' );
+		if ( ! is_string( $tmp_file ) || '' === $tmp_file ) {
+			wp_die(
+				esc_html__( 'Could not create a temporary file for the plugin archive.', \ASC_AI_PLUGIN_DOMAIN ),
+				'',
+				array( 'response' => 500 )
+			);
+		}
+
+		register_shutdown_function(
+			static function () use ( $tmp_file ): void {
+				if ( file_exists( $tmp_file ) ) {
+					unlink( $tmp_file );
+				}
+			}
+		);
+
+		$zip = new \ZipArchive();
+		$opened = $zip->open( $tmp_file, \ZipArchive::CREATE | \ZipArchive::OVERWRITE );
+		if ( true !== $opened ) {
+			if ( file_exists( $tmp_file ) ) {
+				unlink( $tmp_file );
+			}
+			wp_die(
+				esc_html__( 'Could not open the temporary zip archive for writing.', \ASC_AI_PLUGIN_DOMAIN ),
+				'',
+				array( 'response' => 500 )
+			);
+		}
+
+		$iterator = new \RecursiveIteratorIterator(
+			new \RecursiveDirectoryIterator( $root_dir, \FilesystemIterator::SKIP_DOTS ),
+			\RecursiveIteratorIterator::SELF_FIRST
+		);
+
+		foreach ( $iterator as $item ) {
+			if ( ! $item instanceof \SplFileInfo || $item->isLink() ) {
+				continue;
+			}
+
+			$absolute = wp_normalize_path( $item->getPathname() );
+			if ( 0 !== strpos( $absolute, $root_dir ) ) {
+				continue;
+			}
+
+			$relative = ltrim( substr( $absolute, strlen( $root_dir ) ), '/' );
+			if ( '' === $relative ) {
+				continue;
+			}
+
+			$skip = false;
+			foreach ( explode( '/', $relative ) as $segment ) {
+				if ( '' === $segment || '.' === $segment[0] || 'node_modules' === $segment ) {
+					$skip = true;
+					break;
+				}
+			}
+			if ( $skip ) {
+				continue;
+			}
+
+			$zip_path = $slug . '/' . $relative;
+			if ( $item->isDir() ) {
+				$zip->addEmptyDir( $zip_path );
+			} elseif ( $item->isFile() ) {
+				$zip->addFile( $absolute, $zip_path );
+			}
+		}
+
+		$closed = $zip->close();
+		if ( ! $closed || ! file_exists( $tmp_file ) ) {
+			if ( file_exists( $tmp_file ) ) {
+				unlink( $tmp_file );
+			}
+			wp_die(
+				esc_html__( 'Could not finalize the plugin zip archive.', \ASC_AI_PLUGIN_DOMAIN ),
+				'',
+				array( 'response' => 500 )
+			);
+		}
+
+		while ( ob_get_level() > 0 ) {
+			ob_end_clean();
+		}
+
+		$safe_slug = preg_replace( '/[^a-z0-9\-]/', '', $slug );
+		if ( ! is_string( $safe_slug ) || '' === $safe_slug ) {
+			$safe_slug = 'site-layer-plugin';
+		}
+		$filename = $safe_slug . '-' . gmdate( 'Ymd-His' ) . '.zip';
+		nocache_headers();
+		header( 'X-Content-Type-Options: nosniff' );
+		header( 'Content-Type: application/zip' );
+		header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
+		header( 'Content-Length: ' . (string) filesize( $tmp_file ) );
+
+		readfile( $tmp_file );
+		unlink( $tmp_file );
 		exit;
 	}
 
@@ -452,6 +607,20 @@ class SettingsPage {
 			$auto_confirm_attr = '1';
 		}
 
+		$companion_plugin = SyncConfig::get_companion_plugin_directory();
+		$has_companion_plugin = null !== $companion_plugin;
+		$download_plugin_url = '';
+		if ( $has_companion_plugin ) {
+			$download_plugin_url = wp_nonce_url(
+				add_query_arg(
+					'action',
+					self::DOWNLOAD_PLUGIN_ACTION,
+					admin_url( 'admin-post.php' )
+				),
+				self::DOWNLOAD_PLUGIN_NONCE
+			);
+		}
+
 		?>
 		<div class="wrap asc-ai-boiler-settings-page">
 			<div class="asc-ai-boiler-header">
@@ -529,7 +698,15 @@ class SettingsPage {
 						</p>
 						<p class="asc-ai-boiler-sync-actions__export">
 							<button type="button" class="button button-primary button-large" id="asc-ai-boiler-export-submit"><?php esc_html_e( 'Export to plugin files', \ASC_AI_PLUGIN_DOMAIN ); ?></button>
+							<?php if ( $has_companion_plugin ) : ?>
+								<a class="button button-secondary button-large" href="<?php echo esc_url( $download_plugin_url ); ?>"><?php esc_html_e( 'Download site layer plugin', \ASC_AI_PLUGIN_DOMAIN ); ?></a>
+							<?php endif; ?>
 						</p>
+						<?php if ( ! $has_companion_plugin ) : ?>
+							<div class="notice notice-info inline">
+								<p><?php esc_html_e( 'Configure a valid companion site layer plugin slug in Settings to enable downloading the site layer plugin archive.', \ASC_AI_PLUGIN_DOMAIN ); ?></p>
+							</div>
+						<?php endif; ?>
 					</div>
 
 					<div class="asc-ai-boiler-sync-status" id="asc-ai-boiler-export-status">

@@ -76,6 +76,9 @@ final class ContentExporter {
 			$messages = array();
 			if ( SyncConfig::is_export_cleanup() ) {
 				self::delete_orphan_plugin_files( $messages );
+				if ( SyncConfig::is_media_sync_enabled() ) {
+					ContentMediaSync::delete_orphan_disk_media_for_export( $messages );
+				}
 			}
 			ContentManifest::write_content_export_manifest( $messages );
 

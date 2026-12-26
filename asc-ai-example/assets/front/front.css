@@ -1310,6 +1310,26 @@ h4 {
 	text-decoration: none;
 }
 
+.example-social-icons {
+	display: inline-flex;
+	flex-wrap: wrap;
+	max-width: 100%;
+	gap: 8px;
+}
+
+.example-social-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	vertical-align: middle;
+}
+
+.example-footer-brand-blurb + .example-social-icon {
+	margin-top: 20px;
+}
+
 .example-footer-brand-blurb {
 	margin: 14px 0 0 0;
 	padding: 0;

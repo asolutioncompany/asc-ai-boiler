@@ -2,7 +2,12 @@
 
 Running log of architectural and design decisions. Newest entries at top.
 
-### Unreleased
+### Version 1.6.0
+- **[asc-ai-example] Social icons**: Added ten inline SVG icons, the `[example_social_icon]` and `[example_social_icons]` shortcodes, and the `example_social_networks` filter. The footer demonstrates GitHub using the repository URL in organization settings.
+- **[asc-ai-plugin] Media Cleanup**: Added orphan WordPress media cleanup on confirmed Import (deleting boiler-managed attachments with `_asc_ai_boiler_media_path` whose files are missing from `content/media/`) and orphan disk media cleanup on Export finalization.
+- **[asc-ai-plugin] Site Layer Export**: Added an authenticated **Download site layer plugin** button on the Sync page that streams the active companion site layer directory as a `.zip` archive while excluding `.git/`, `node_modules/`, `.cursor/`, and `.DS_Store`.
+- **[asc-ai-plugin & asc-ai-example] Organization & Contact**: Added **Organization & Identity** and **Contact & Location** cards to the example settings page (styled to match the sync plugin), two-way `organization` sync in `content/content-manifest.json` via `Admin\OrganizationSync`, the `[example_org]` shortcode with empty-value hiding, and `Front\OrganizationSchema` extending Yoast SEO Free's `Organization`/`LocalBusiness` graph or outputting standalone JSON-LD when Yoast is inactive.
+- **[repo] Release**: Updated the example plugin, sync plugin, and bare theme to 1.6.0.
 - **[asc-ai-plugin] Import**: Skip primary category updates when the manifest value is empty and WordPress already has no primary category set (handling Yoast SEO's `-1` default). Only log the static front page message when the front page or reading setting actually changes.
 - **[asc-ai-example] Theme caching**: Use two HTML cache variants, light and dark, keyed by the shared `asc_cookie` cookie. Serve the default light variant when the cookie is missing or invalid. PHP and Nginx match the exact cookie name and value.
 - **[asc-ai-example] Theme preference**: Save the light theme on a fresh visit to avoid a visible theme switch. Preserve saved choices and migrate the legacy `asc-cookie` cookie. Use synchronous scripts to apply stored preferences. Configure the default theme and optional browser preference detection through two class constants in the document shell. Fall back to local storage when cookie writes fail and restore the cookie when available.

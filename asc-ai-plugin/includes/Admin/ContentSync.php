@@ -443,6 +443,10 @@ final class ContentSync {
 			$differences[] = $taxonomy_diff;
 		}
 
+		foreach ( OrganizationSync::detect_differences() as $org_diff ) {
+			$differences[] = $org_diff;
+		}
+
 		$total_normalization_count = array_sum( $normalization_counts_by_type );
 		if ( $total_normalization_count > 0 ) {
 			$sync_types = ContentSyncProfile::sync_types();

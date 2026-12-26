@@ -21,7 +21,7 @@ use ASC\AI_BOILER\Admin\Admin as BoilerAdmin;
  */
 class Core {
 
-	public const VERSION = '1.5.0';
+	public const VERSION = '1.6.0';
 
 	private static ?Core $instance = null;
 

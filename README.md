@@ -185,6 +185,13 @@ location ~* /wp-content/plugins/asc-ai-example/content/.*\.(html|json|txt)$ {
 
 ## Release Notes
 
+### What's New in v1.6.0
+
+- **Business settings**. Manage contact details, location, hours, and social profiles in the example settings page. Import and export these values through the manifest’s `organization` section. The site shares business details with search engines through Yoast SEO or standalone JSON-LD.
+- **Social icons**. Use `[example_social_icon network="github"]` for one network or `[example_social_icons]` for all recognized profiles in Settings order. The example supports ten networks. See [Social profile icons](PROMPTS.md#social-profile-icons) for setup and extensions.
+- **Media cleanup**. A confirmed import deletes managed attachments whose source files are missing. Export removes orphaned media files from the site layer.
+- **Site layer download**. Use **Download site layer plugin** on the Sync page to save the active site layer as a ZIP file.
+
 ### What's New in v1.5.0
 
 - **Home and Privacy Policy Import**: Import replaces existing page content, publishes both pages, sets Home as the static front page, and assigns the Privacy Policy page in WordPress settings. It recognizes `home.html` even when its manifest row is missing, ignores a stale front page ID when WordPress shows latest posts, and restores a trashed Home page before creating a new one.

@@ -63,6 +63,9 @@ class RegisterShortcodes {
 
 		add_shortcode( 'example_theme_toggle', array( $site_front, 'render_theme_toggle_shortcode' ) );
 		add_shortcode( 'example_icon', array( $site_front, 'render_icon_shortcode' ) );
+		add_shortcode( 'example_social_icon', array( SocialIcons::class, 'render' ) );
+		add_shortcode( 'example_social_icons', array( SocialIcons::class, 'render' ) );
+		add_shortcode( 'example_org', array( $site_front, 'render_org_shortcode' ) );
 	}
 
 	/**

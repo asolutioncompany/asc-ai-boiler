@@ -82,6 +82,7 @@ final class ContentImporter {
 			ContentMediaSync::apply_media_bindings( $messages );
 			PostMetaSync::import_post_meta_from_manifest( $messages );
 			TaxonomySync::import_manifest_taxonomies( $messages );
+			OrganizationSync::import_manifest_organization( $messages );
 			YoastSync::sync_all_yoast_social_meta( $messages );
 			ContentManifest::maybe_normalize_content_manifest_from_wordpress( $messages );
 
@@ -1428,6 +1429,9 @@ final class ContentImporter {
 		}
 
 		self::delete_orphan_wordpress_posts_for_import( $messages );
+		if ( SyncConfig::is_media_sync_enabled() ) {
+			ContentMediaSync::delete_orphan_wordpress_media_for_import( $messages );
+		}
 	}
 
 	/**

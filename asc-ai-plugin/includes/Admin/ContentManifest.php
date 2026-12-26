@@ -771,6 +771,11 @@ final class ContentManifest {
 			$taxonomies_out = $existing_manifest['taxonomies'];
 		}
 
+		$organization_out = OrganizationSync::build_export_manifest_organization();
+		if ( null === $organization_out && isset( $existing_manifest['organization'] ) && is_array( $existing_manifest['organization'] ) ) {
+			$organization_out = $existing_manifest['organization'];
+		}
+
 		$payload = array(
 			'manifest_version' => 1,
 			'exported_at' => gmdate( 'c' ),
@@ -780,6 +785,9 @@ final class ContentManifest {
 			'media_bindings' => $bindings_out,
 			'post_meta' => $post_meta_out,
 		);
+		if ( is_array( $organization_out ) ) {
+			$payload['organization'] = $organization_out;
+		}
 
 		$flags = JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
 		if ( defined( 'JSON_INVALID_UTF8_SUBSTITUTE' ) ) {
